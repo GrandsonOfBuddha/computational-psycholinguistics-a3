@@ -1,0 +1,28 @@
+                            OLS Regression Results                            
+==============================================================================
+Dep. Variable:                mean_rt   R-squared:                       0.044
+Model:                            OLS   Adj. R-squared:                  0.043
+Method:                 Least Squares   F-statistic:                     40.27
+Date:                Mon, 16 Feb 2026   Prob (F-statistic):           7.95e-18
+Time:                        22:00:23   Log-Likelihood:                -8521.5
+No. Observations:                1757   AIC:                         1.705e+04
+Df Residuals:                    1754   BIC:                         1.707e+04
+Df Model:                           2                                         
+Covariance Type:            nonrobust                                         
+===================================================================================
+                      coef    std err          t      P>|t|      [0.025      0.975]
+-----------------------------------------------------------------------------------
+Intercept         321.1529      2.121    151.433      0.000     316.993     325.312
+lemma_frequency  4.452e-15    1.3e-12      0.003      0.997   -2.55e-12    2.56e-12
+lemma_length        3.1522      0.352      8.946      0.000       2.461       3.843
+==============================================================================
+Omnibus:                      484.238   Durbin-Watson:                   1.990
+Prob(Omnibus):                  0.000   Jarque-Bera (JB):             1706.808
+Skew:                           1.330   Prob(JB):                         0.00
+Kurtosis:                       7.029   Cond. No.                     1.65e+12
+==============================================================================
+
+Notes:
+[1] Standard Errors assume that the covariance matrix of the errors is correctly specified.
+[2] The condition number is large, 1.65e+12. This might indicate that there are
+strong multicollinearity or other numerical problems.
