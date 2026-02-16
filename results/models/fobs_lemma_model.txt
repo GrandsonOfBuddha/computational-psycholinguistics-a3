@@ -4,7 +4,7 @@ Dep. Variable:                mean_rt   R-squared:                       0.044
 Model:                            OLS   Adj. R-squared:                  0.043
 Method:                 Least Squares   F-statistic:                     40.27
 Date:                Mon, 16 Feb 2026   Prob (F-statistic):           7.95e-18
-Time:                        22:00:23   Log-Likelihood:                -8521.5
+Time:                        22:27:39   Log-Likelihood:                -8521.5
 No. Observations:                1757   AIC:                         1.705e+04
 Df Residuals:                    1754   BIC:                         1.707e+04
 Df Model:                           2                                         

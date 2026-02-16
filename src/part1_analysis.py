@@ -12,6 +12,7 @@ def run(df: pd.DataFrame) -> None:
     corr_rows = []
     pairs = [
         ("length", "mean_rt"),
+        ("length", "log_frequency"),
         ("log_frequency", "mean_rt"),
         ("surprisal", "mean_rt"),
     ]

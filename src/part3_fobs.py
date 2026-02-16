@@ -1,14 +1,14 @@
 from __future__ import annotations
 
-import random
-from typing import List, Tuple
+from typing import Dict, List, Tuple
 
 import pandas as pd
 import statsmodels.formula.api as smf
 from scipy.stats import ttest_rel
 from wordfreq import zipf_frequency
 
-from .utils import MODELS_DIR, TABLES_DIR, download_resources, save_df, save_model_summary
+from .plotting import plot_fobs_affixes
+from .utils import MODELS_DIR, PLOTS_DIR, TABLES_DIR, download_resources, save_df, save_model_summary
 
 SUFFIXES = ["er", "ness", "ment", "tion", "ly", "able", "less", "ful"]
 
@@ -37,9 +37,20 @@ def _is_real_affix(base: str) -> bool:
     return zipf_frequency(base, "en") >= 3.5
 
 
+def _get_word_stats(df: pd.DataFrame) -> Dict[str, Dict[str, float]]:
+    stats = (
+        df.groupby("word", as_index=False)
+        .agg(length=("length", "mean"), log_frequency=("log_frequency", "mean"))
+        .set_index("word")
+    )
+    return stats.to_dict(orient="index")
+
+
 def _find_pairs(df: pd.DataFrame, target_pairs: int = 5) -> List[Tuple[str, str, str]]:
     pairs = []
-    words = df["word"].tolist()
+    used_real = set()
+    word_stats = _get_word_stats(df)
+    words = list(word_stats.keys())
     for suffix in SUFFIXES:
         real = []
         pseudo = []
@@ -54,15 +65,27 @@ def _find_pairs(df: pd.DataFrame, target_pairs: int = 5) -> List[Tuple[str, str,
             else:
                 pseudo.append(word)
 
-        random.shuffle(real)
-        random.shuffle(pseudo)
+        pseudo.sort(key=lambda w: (word_stats[w]["length"], word_stats[w]["log_frequency"]))
+        real.sort(key=lambda w: (word_stats[w]["length"], word_stats[w]["log_frequency"]))
         for p in pseudo:
+            best_real = None
+            best_score = None
             for r in real:
-                if abs(len(p) - len(r)) <= 2:
-                    pairs.append((suffix, p, r))
-                    break
-            if len(pairs) >= target_pairs:
-                return pairs
+                if r in used_real:
+                    continue
+                len_diff = abs(word_stats[p]["length"] - word_stats[r]["length"])
+                log_freq_diff = abs(word_stats[p]["log_frequency"] - word_stats[r]["log_frequency"])
+                if len_diff > 2 or log_freq_diff > 0.5:
+                    continue
+                score = len_diff + log_freq_diff
+                if best_score is None or score < best_score:
+                    best_real = r
+                    best_score = score
+            if best_real is not None:
+                used_real.add(best_real)
+                pairs.append((suffix, p, best_real))
+                if len(pairs) >= target_pairs:
+                    return pairs
 
     if len(pairs) < target_pairs:
         raise ValueError("Not enough pseudo/real affix pairs found. Add more words or adjust suffix list.")
@@ -103,3 +126,11 @@ def run(df: pd.DataFrame) -> None:
     result_df["p_value"] = p_value
 
     save_df(result_df, TABLES_DIR / "pseudo_affix_test.csv")
+
+    summary_df = pd.DataFrame(
+        [
+            {"affix_type": "pseudo", "mean_rt": float(pd.Series(pseudo_rts).mean())},
+            {"affix_type": "real", "mean_rt": float(pd.Series(real_rts).mean())},
+        ]
+    )
+    plot_fobs_affixes(summary_df, PLOTS_DIR / "plot_fobs_affixes.png")

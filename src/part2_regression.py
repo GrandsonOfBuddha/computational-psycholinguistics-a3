@@ -1,7 +1,7 @@
 import pandas as pd
 import statsmodels.formula.api as smf
 
-from .plotting import plot_r2_comparison
+from .plotting import plot_content_function_rt, plot_r2_comparison, plot_surprisal_vs_rt
 from .utils import MODELS_DIR, PLOTS_DIR, TABLES_DIR, download_resources, save_df, save_model_summary
 
 CONTENT_POS = {"NOUN", "VERB", "ADJ", "ADV"}
@@ -27,6 +27,9 @@ def _add_pos_flags(df: pd.DataFrame) -> pd.DataFrame:
 
 def run(df: pd.DataFrame) -> None:
     df = _add_pos_flags(df)
+
+    plot_surprisal_vs_rt(df, PLOTS_DIR / "surprisal_vs_rt.png")
+    plot_content_function_rt(df, PLOTS_DIR / "plot_content_function_rt.png")
 
     model1 = _fit_model(df, "mean_rt ~ frequency + length")
     model2 = _fit_model(df, "mean_rt ~ surprisal + length")
